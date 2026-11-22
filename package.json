@@ -1,0 +1,55 @@
+{
+  "name": "server",
+  "version": "1.0.0",
+  "description": "Punji API server",
+  "main": "dist/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio",
+    "db:notifications": "node --input-type=module -e \"import postgres from 'postgres'; import { readFileSync } from 'fs'; const sql = postgres(process.env.DATABASE_URL || 'postgresql://punji:punji@localhost:5432/punji'); await sql.unsafe(readFileSync('scripts/ensure-notifications-tables.sql','utf8')); await sql.end(); console.log('notifications tables ok');\""
+  },
+  "keywords": [],
+  "license": "ISC",
+  "dependencies": {
+    "@ai-sdk/openai": "^4.0.122",
+    "@langchain/core": "^1.5.0",
+    "@langchain/openai": "^1.8.5",
+    "@langchain/qdrant": "^1.0.3",
+    "ai": "^7.0.179",
+    "dotenv": "^18.0.10",
+    "drizzle-orm": "^0.45.4",
+    "express": "^5.3.0",
+    "firebase-admin": "^14.5.1",
+    "google-auth-library": "^11.3.4",
+    "ioredis": "^6.0.0",
+    "jose": "^6.2.17",
+    "morgan": "^1.12.1",
+    "node-cron": "^4.6.0",
+    "postgres": "^4.1.1",
+    "winston": "^3.19.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/dotenv": "^6.1.1",
+    "@types/express": "^5.0.6",
+    "@types/morgan": "^1.9.10",
+    "@types/node": "^26.6.6",
+    "@types/node-cron": "^3.0.11",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "allowScripts": {
+    "esbuild@0.18.20": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.2": true
+  }
+}

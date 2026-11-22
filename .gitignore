@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+*.log
+**/serviceAccount*.json
+firebase-adminsdk*.json
+firebase-service-account.json
+secrets/
+
+google-services.json
+GoogleService-Info.plist
