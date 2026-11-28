@@ -142,7 +142,7 @@ export const userSettings = pgTable("user_settings", {
   payday: integer("payday").notNull().default(10),
   toneCipher: text("tone_cipher").notNull(),
   currencyCipher: text("currency_cipher").notNull(),
-  biometric: boolean("biometric").notNull().default(true),
+  biometric: boolean("biometric").notNull().default(false),
   maskNotifications: boolean("mask_notifications").notNull().default(true),
   useHistory: boolean("use_history").notNull().default(true),
   quietHours: boolean("quiet_hours").notNull().default(true),

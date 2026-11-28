@@ -34,7 +34,7 @@ async function ensureSettings(userId: string) {
       userId,
       payday: DEFAULT_PAYDAY,
       ...labels,
-      biometric: true,
+      biometric: false,
       maskNotifications: true,
       useHistory: true,
       quietHours: true,

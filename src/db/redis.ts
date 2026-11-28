@@ -1,4 +1,4 @@
-import Redis from "ioredis";
+import { Redis } from "ioredis";
 import { envConfig } from "../config/envConfig.js";
 import logger from "../config/logger.js";
 
@@ -7,7 +7,7 @@ export const redis = new Redis(envConfig.redisUrl, {
   lazyConnect: true,
 });
 
-redis.on("error", (error) => {
+redis.on("error", (error: Error) => {
   logger.error("Redis client error", { error });
 });
 
