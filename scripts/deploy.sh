@@ -46,7 +46,7 @@ compose up -d postgres redis qdrant
 "$ROOT/scripts/stop-pm2-api.sh"
 
 compose up -d --build --force-recreate --remove-orphans api
-"$ROOT/scripts/wait-healthy.sh" poonji-api
+"$ROOT/scripts/wait-healthy.sh" poonji-api 60
 
 "$ROOT/scripts/ensure-caddy.sh"
 

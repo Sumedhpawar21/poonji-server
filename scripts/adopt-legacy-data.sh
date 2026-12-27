@@ -48,6 +48,17 @@ GRANT ALL ON ALL TABLES IN SCHEMA public TO ${POSTGRES_USER:-poonji_app};
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO ${POSTGRES_USER:-poonji_app};
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO ${POSTGRES_USER:-poonji_app};
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO ${POSTGRES_USER:-poonji_app};
+DO \$\$
+DECLARE r record;
+BEGIN
+  FOR r IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' LOOP
+    EXECUTE format('ALTER TABLE public.%I OWNER TO ${POSTGRES_USER:-poonji_app}', r.tablename);
+  END LOOP;
+  FOR r IN SELECT sequence_name FROM information_schema.sequences WHERE sequence_schema = 'public' LOOP
+    EXECUTE format('ALTER SEQUENCE public.%I OWNER TO ${POSTGRES_USER:-poonji_app}', r.sequence_name);
+  END LOOP;
+END
+\$\$;
 SQL
 
 if legacy_running punji-qdrant; then
