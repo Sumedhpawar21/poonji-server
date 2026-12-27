@@ -1,0 +1,14 @@
+node_modules
+dist
+.git
+.env
+.env.*
+!.env.example
+*.log
+firebase-service-account.json
+**/serviceAccount*.json
+firebase-adminsdk*.json
+secrets
+google-services.json
+GoogleService-Info.plist
+Microsoft.Services.Store.winmd

@@ -25,6 +25,7 @@ export async function getMemoryStore(): Promise<QdrantVectorStore> {
     storePromise = (async () => {
       const store = new QdrantVectorStore(embeddings(), {
         url: envConfig.qdrantUrl,
+        apiKey: envConfig.qdrantApiKey || undefined,
         collectionName: envConfig.qdrantCollection,
       });
       await store.ensureCollection();

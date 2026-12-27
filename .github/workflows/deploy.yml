@@ -1,0 +1,38 @@
+name: Deploy API
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: poonji-api-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy Docker API over SSH
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          script_stop: true
+          script: |
+            set -euo pipefail
+            DEPLOY_PATH="${{ secrets.DEPLOY_PATH }}"
+            if [ -z "$DEPLOY_PATH" ]; then
+              DEPLOY_PATH="/var/www/poonji-server"
+            fi
+            cd "$DEPLOY_PATH"
+            if [ -w "$DEPLOY_PATH/.git" ]; then
+              git fetch origin main
+              git reset --hard origin/main
+            else
+              sudo -n git fetch origin main
+              sudo -n git reset --hard origin/main
+            fi
+            chmod +x scripts/*.sh docker/api-entrypoint.sh docker/postgres/init/*.sh || sudo -n chmod +x scripts/*.sh docker/api-entrypoint.sh docker/postgres/init/*.sh
+            ./scripts/deploy.sh

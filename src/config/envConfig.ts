@@ -48,6 +48,7 @@ export const envConfig = {
   openaiEmbeddingModel:
     process.env.OPENAI_EMBEDDING_MODEL?.trim() || "text-embedding-3-small",
   qdrantUrl: process.env.QDRANT_URL?.trim() || "http://localhost:6333",
+  qdrantApiKey: process.env.QDRANT_API_KEY?.trim() || "",
   qdrantCollection:
     process.env.QDRANT_COLLECTION?.trim() || "poonji_memories",
   /** Firebase service account JSON string (single line) for FCM. */
