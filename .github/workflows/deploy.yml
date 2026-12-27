@@ -19,7 +19,7 @@ jobs:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
-          script_stop: true
+          command_timeout: 30m
           script: |
             set -euo pipefail
             DEPLOY_PATH="${{ secrets.DEPLOY_PATH }}"
@@ -35,4 +35,4 @@ jobs:
               sudo -n git reset --hard origin/main
             fi
             chmod +x scripts/*.sh docker/api-entrypoint.sh docker/postgres/init/*.sh || sudo -n chmod +x scripts/*.sh docker/api-entrypoint.sh docker/postgres/init/*.sh
-            ./scripts/deploy.sh
+            sudo -n bash ./scripts/deploy.sh

@@ -6,6 +6,11 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+# Production .env is root-owned. Re-run as root so Docker, Caddy, and .env work.
+if [ "$(id -u)" -ne 0 ] && [ -f "$ROOT/.env" ] && [ ! -r "$ROOT/.env" ]; then
+  exec sudo -n bash "$ROOT/scripts/deploy.sh" "$@"
+fi
+
 if [ -f "$ROOT/.env" ]; then
   set -a
   # shellcheck disable=SC1091
@@ -21,6 +26,10 @@ for key in POSTGRES_ADMIN_PASSWORD POSTGRES_PASSWORD REDIS_PASSWORD QDRANT_API_K
     exit 1
   fi
 done
+
+if [ -f "$ROOT/firebase-service-account.json" ]; then
+  chmod 644 "$ROOT/firebase-service-account.json"
+fi
 
 # shellcheck disable=SC1091
 . "$ROOT/scripts/docker.sh"
