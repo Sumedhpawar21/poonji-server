@@ -75,7 +75,7 @@ services:
       retries: 12
 
   api:
-    image: poonji-api:${IMAGE_TAG:-latest}
+    image: poonji-api:latest
     build:
       context: .
       dockerfile: Dockerfile

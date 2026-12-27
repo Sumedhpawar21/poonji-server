@@ -1,57 +1,41 @@
 #!/usr/bin/env bash
-# Pull is done by GitHub Actions. This rebuilds the API container and restarts it.
-# Caddy stays pointed at PORT the whole time.
+# Rebuild and restart the API container. Caddy already proxies localhost:3000.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-# Production .env is root-owned. Re-run as root so Docker, Caddy, and .env work.
-if [ "$(id -u)" -ne 0 ] && [ -f "$ROOT/.env" ] && [ ! -r "$ROOT/.env" ]; then
-  exec sudo -n bash "$ROOT/scripts/deploy.sh" "$@"
+if docker info >/dev/null 2>&1; then
+  DOCKER=(docker)
+elif sudo -n docker info >/dev/null 2>&1; then
+  DOCKER=(sudo -n docker)
+else
+  echo "Docker is not available." >&2
+  exit 1
 fi
 
-if [ -f "$ROOT/.env" ]; then
-  set -a
-  # shellcheck disable=SC1091
-  . "$ROOT/.env"
-  set +a
-fi
+"${DOCKER[@]}" compose up -d --build --remove-orphans
 
-PORT="${PORT:-3000}"
-
-for key in POSTGRES_ADMIN_PASSWORD POSTGRES_PASSWORD REDIS_PASSWORD QDRANT_API_KEY; do
-  if [ -z "${!key:-}" ]; then
-    echo "Missing $key in .env" >&2
+for i in $(seq 1 60); do
+  status="$("${DOCKER[@]}" inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' poonji-api 2>/dev/null || echo missing)"
+  if [ "$status" = "healthy" ]; then
+    break
+  fi
+  if [ "$i" -eq 60 ]; then
+    echo "poonji-api did not become healthy" >&2
+    "${DOCKER[@]}" logs --tail 80 poonji-api >&2 || true
     exit 1
   fi
+  echo "waiting for poonji-api ($status) [$i/60]"
+  sleep 3
 done
 
-if [ -f "$ROOT/firebase-service-account.json" ]; then
-  chmod 644 "$ROOT/firebase-service-account.json"
+# Drop leftover stopped project containers. Named volumes are kept.
+stopped="$("${DOCKER[@]}" ps -aq -f "name=poonji-" -f "status=exited" -f "status=created" -f "status=dead" || true)"
+if [ -n "${stopped}" ]; then
+  "${DOCKER[@]}" rm -f ${stopped} >/dev/null
 fi
 
-# shellcheck disable=SC1091
-. "$ROOT/scripts/docker.sh"
-
-"$ROOT/scripts/cleanup.sh"
-
-compose up -d postgres redis qdrant
-"$ROOT/scripts/wait-healthy.sh" poonji-postgres
-"$ROOT/scripts/wait-healthy.sh" poonji-redis
-"$ROOT/scripts/wait-healthy.sh" poonji-qdrant
-"$ROOT/scripts/adopt-legacy-data.sh"
-
-# Free PORT if the old PM2 process is still bound to it.
-"$ROOT/scripts/stop-pm2-api.sh"
-
-compose up -d --build --force-recreate --remove-orphans api
-"$ROOT/scripts/wait-healthy.sh" poonji-api 60
-
-"$ROOT/scripts/ensure-caddy.sh"
-
-REMOVE_LEGACY_DATA=1 "$ROOT/scripts/cleanup.sh"
-
-curl -fsS "http://127.0.0.1:${PORT}/health"
+curl -fsS "http://127.0.0.1:${PORT:-3000}/health"
 echo
-echo "Deploy complete. Caddy reverse-proxies localhost:${PORT}."
+echo "Deploy complete."
